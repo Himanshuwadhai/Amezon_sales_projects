@@ -2,8 +2,7 @@
 
 An interactive Streamlit dashboard that analyses Amazon product data: how discounts relate to customer ratings, what customers say in their reviews, which products rank best, which products look unusual, and whether a product's rating can be predicted.
 
-**🔗 Live app:** https://amezonsalesprojects-bygvdnbjzoynen6j9btv9n.streamlit.app/
-
+**🔗 Live app:** https://amezonsalesprojects-nsawwj4dzqgnavxzyehuhb.streamlit.app/
 ---
 
 ## Overview
