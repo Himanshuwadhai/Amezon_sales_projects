@@ -1,8 +1,3 @@
-# Generated from: Amazon sale report .ipynb
-# Converted at: 2026-12-07T13:22:52.475Z
-# Next step (optional): refactor into modules & generate tests with RunCell
-# Quick start: pip install runcell
-
 import pandas as pd 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -63,7 +58,7 @@ def _show(*args, **kwargs):
             if not ax.patches and ax.lines and hi > 1000:
                 ax.set_yscale("symlog", linthresh=10)
                 ax.set_ylim(0, hi * 1.5)
-    # Legends go outside the plotting area so they never cover the data
+ 
     for ax in fig.axes:
         leg = ax.get_legend()
         if leg is not None:
@@ -72,12 +67,10 @@ def _show(*args, **kwargs):
                 leg.set_bbox_to_anchor((1.01, 1))
             except Exception:
                 pass
-    # Rotate crowded x labels so they do not collide with each other
     for ax in fig.axes:
         labels = [t.get_text() for t in ax.get_xticklabels()]
         if n >= 4 or (len(labels) > 3 and max([len(x) for x in labels] + [0]) > 8):
             plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-    # Sensible size per chart type: more panels -> wider, never too flat
     w, h = fig.get_size_inches()
     if n >= 4:
         w, h = (9, 7) if any(ax.patches for ax in fig.axes) else (10, 5)
@@ -87,7 +80,7 @@ def _show(*args, **kwargs):
     fig.set_size_inches(w, h)
     fig.set_dpi(100)
     try:
-        fig.set_layout_engine("constrained")   # keeps titles, labels and legends from overlapping
+        fig.set_layout_engine("constrained")  
     except Exception:
         fig.tight_layout()
     _, mid, _ = st.columns([1, 8, 1])
@@ -108,7 +101,6 @@ k2.metric("Columns", df.shape[1])
 k3.metric("Main categories", df["category"].str.split("|").str[0].nunique())
 k4.metric("Avg rating", f"{pd.to_numeric(df['rating'], errors='coerce').mean():.2f} ⭐")
 
-# ===== 1. Data Overview & Cleaning =====
 print(df.shape)
 df.head()
 
@@ -151,7 +143,6 @@ df.isna().sum()
 
 df.duplicated().sum()
 
-# ===== 2. Distributions & Outliers =====
 seg = df[["discounted_price", "discount_percentage","rating","rating_count"]].copy()
 seg.info()
 seg.hist(bins = 30, figsize = (10,8))
@@ -187,7 +178,6 @@ df = df.drop_duplicates()
 print(f"Final dataset shape (rows, columns): {df.shape}")
 print(f"Remaining missing values:\n{df.isna().sum().sum()}")
 
-# ===== 3. Do Discounts Affect Ratings? =====
 df["maincategory"]= df["category"].str.split('|').str[0]
 df["subcategory"]= df["category"].str.split('|').str[-1]
 df["money_saved"] = df["actual_price"] - df["discounted_price"]
@@ -277,7 +267,6 @@ st.markdown(
 )
 
 
-# ===== 4. Review Sentiment Analysis =====
 rev = df[["product_id", "product_name", "category", "maincategory",
          "rating", "review_title", "review_content"]].copy()
 rev.info()
@@ -370,8 +359,6 @@ st.markdown(
     "customers feel a certain way."
 )
 
-
-# ===== 5. Product Ranking Score =====
 C = df["rating"].mean()                  
 m = df["rating_count"].quantile(0.75) 
 v = df["rating_count"]                   
@@ -452,7 +439,6 @@ entered = (top_v1 | top_v2 | top_v3 | top_v4) - top_orig
 print("New products that enter the top 10 in some version:")
 print(df.loc[list(entered), ["product_id", "product_name", "rating", "rating_count"]])
 
-# ===== 6. Anomaly Detection (IQR vs Isolation Forest) =====
 num = ["actual_price", "discounted_price", "discount_percentage", "rating", "rating_count"]
 q1 = df[num].quantile(0.25)
 q3 = df[num].quantile(0.75)
@@ -583,7 +569,6 @@ t["reason"] = np.select(
 t["product_name"] = t["product_name"].str[:50]
 print(t[["product_name", "class", "reason"]])
 
-# ===== 7. Rating Prediction Models =====
 X = pd.DataFrame({
     "discounted_price": df["discounted_price"],
     "actual_price": df["actual_price"],
